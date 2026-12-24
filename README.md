@@ -9,7 +9,7 @@ Prism Garden is a colourful, relaxing puzzle game inspired by stained-glass art.
 ## 🎮 Play & Download
 
 <p align="center">
-  <a href="https://saurabh04-lab.github.io/Prism-Garden/">
+  <a href="https://prism-garden-alpha.vercel.app/">
     <img src="https://img.shields.io/badge/▶%20PLAY%20GAME-Play%20Online-7C3AED?style=for-the-badge" alt="Play Game">
   </a>
   &nbsp;
