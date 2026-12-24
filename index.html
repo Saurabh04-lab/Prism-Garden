@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Prism Garden — A Stained-Glass Puzzle</title>
+  <meta name="description" content="Prism Garden is a calm puzzle game with 100 stained-glass panes. Drag loose glass into the frame, turn it, and overlap red, green and blue light to match each pane." />
+  <meta name="theme-color" content="#070818" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" data-screen="menu">
+    <canvas id="stage" tabindex="-1" aria-label="Prism Garden puzzle board"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <header class="hud" id="hud">
+      <button class="hud-btn hud-map" id="btn-map" type="button" title="Level map" aria-label="Open level map">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+        <span>Map</span>
+      </button>
+
+      <div class="hud-level">
+        <span class="hud-chapter" id="hud-chapter">First Light</span>
+        <strong id="hud-pane">Pane 1</strong>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-moves" aria-live="polite"><span>Moves</span><strong id="hud-move-count">0</strong></div>
+        <button class="hud-btn icon-btn" id="btn-sound" type="button" data-muted="false" title="Sound (M)" aria-label="Mute sound">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4l4.6 3.7V5.8L7.4 9.5H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a7.7 7.7 0 0 1 0 11"/></svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4l4.6 3.7V5.8L7.4 9.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="action-bar" id="action-bar" role="toolbar" aria-label="Puzzle actions">
+      <button class="action-btn" id="btn-undo" type="button" title="Undo (U)" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5L4 10l4.5 4.5"/><path d="M4.5 10h9a5.5 5.5 0 0 1 0 11H10"/></svg>
+        <span>Undo</span>
+      </button>
+      <button class="action-btn action-btn--accent" id="btn-turn" type="button" title="Turn the active piece (R)" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4.5v4.2h-4.2"/></svg>
+        <span>Turn</span>
+      </button>
+      <button class="action-btn" id="btn-reset" type="button" title="Reset this pane" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.2 4.5v4.2h4.2"/></svg>
+        <span>Reset</span>
+      </button>
+    </div>
+
+    <!-- Title screen -->
+    <section class="screen screen--menu" id="screen-menu" aria-labelledby="game-title">
+      <div class="menu-layout">
+        <div class="menu-panel">
+          <p class="eyebrow">A stained-glass puzzle</p>
+          <h1 id="game-title"><span class="title-main">Prism</span><span class="title-accent">Garden</span></h1>
+          <p class="tagline">Turn loose glass into light. One hundred panes wait.</p>
+          <ul class="menu-steps">
+            <li><span class="step-mark" aria-hidden="true">1</span><span><strong>Drag</strong> loose glass from the tray into the frame.</span></li>
+            <li><span class="step-mark" aria-hidden="true">2</span><span><strong>Tap</strong> a piece to turn it, or use the Turn button.</span></li>
+            <li><span class="step-mark" aria-hidden="true">3</span><span><strong>Overlap</strong> light to make new colors: <span class="mix"><i class="dot dot-r"></i>red + <i class="dot dot-g"></i>green = <i class="dot dot-y"></i>gold</span>.</span></li>
+          </ul>
+          <div class="menu-actions">
+            <button class="btn btn--primary" id="btn-continue" type="button">Continue · Pane 1 <span aria-hidden="true">→</span></button>
+            <button class="btn btn--ghost" id="btn-open-map" type="button">Level map</button>
+          </div>
+          <div class="menu-progress">
+            <div class="menu-progress-row"><span id="menu-progress-text">0 of 100 panes lit</span><span id="menu-progress-stars" aria-label="Total stars">0 ★</span></div>
+            <div class="bar" role="progressbar" aria-label="Panes lit" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="menu-progress-bar-wrap"><i id="menu-progress-bar"></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level map -->
+    <section class="screen screen--map" id="screen-map" aria-labelledby="map-title">
+      <div class="map-sheet">
+        <header class="map-head">
+          <div>
+            <p class="eyebrow">The conservatory</p>
+            <h2 id="map-title">Choose a pane</h2>
+            <p class="map-sub" id="map-summary">100 panes of light</p>
+          </div>
+          <button class="icon-close" id="btn-map-close" type="button" aria-label="Close level map and return to title" title="Back to title">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </header>
+        <div class="chapters" id="chapters"></div>
+      </div>
+    </section>
+
+    <!-- Win modal -->
+    <section class="screen screen--modal screen--win" id="screen-win" aria-labelledby="win-title">
+      <div class="modal" role="dialog" aria-modal="true">
+        <p class="eyebrow" id="win-eyebrow">Pane complete</p>
+        <div class="win-stars" id="win-stars" aria-hidden="true"></div>
+        <h2 id="win-title">A pane in bloom.</h2>
+        <p class="win-note" id="win-note"></p>
+        <div class="win-actions">
+          <button class="btn btn--primary" id="btn-next" type="button">Next pane <span aria-hidden="true">→</span></button>
+          <button class="btn btn--ghost" id="btn-replay" type="button">Replay</button>
+          <button class="btn btn--ghost" id="btn-win-map" type="button">Level map</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause modal -->
+    <section class="screen screen--modal screen--pause" id="screen-pause" aria-labelledby="pause-title">
+      <div class="modal" role="dialog" aria-modal="true">
+        <p class="eyebrow">Taking a breath</p>
+        <h2 id="pause-title">Paused</h2>
+        <p class="win-note" id="pause-note">Pane 1</p>
+        <div class="win-actions">
+          <button class="btn btn--primary" id="btn-resume" type="button">Keep playing</button>
+          <button class="btn btn--ghost" id="btn-restart" type="button">Restart pane</button>
+          <button class="btn btn--ghost" id="btn-pause-map" type="button">Level map</button>
+        </div>
+      </div>
+    </section>
+
+    <noscript>
+      <div class="noscript">Prism Garden needs JavaScript to run. Please turn it on in your browser.</div>
+    </noscript>
+  </div>
+
+  <script src="levelgen.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
