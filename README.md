@@ -18,7 +18,7 @@ Prism Garden is a colourful, relaxing puzzle game inspired by stained-glass art.
   </a>
 </p>
 
-- **Play Online:** [Open Prism Garden](https://saurabh04-lab.github.io/Prism-Garden/)
+- **Play Online:** [Open Prism Garden](https://prism-garden-alpha.vercel.app/)
 - **Android App:** [Download PrismGarden.apk](https://github.com/Saurabh04-lab/Prism-Garden/raw/refs/heads/main/PrismGarden.apk)
 
 > **Note:** The browser game requires GitHub Pages to be enabled and deployed. The Android download requires `PrismGarden.apk` to be uploaded to the repository's `main` branch.
@@ -146,7 +146,7 @@ You can host the web version for free using GitHub Pages.
 6. Click **Save**.
 7. Wait for deployment to complete.
 
-**Live Game:** https://saurabh04-lab.github.io/Prism-Garden/
+**Live Game:** (https://prism-garden-alpha.vercel.app/)
 
 ---
 
